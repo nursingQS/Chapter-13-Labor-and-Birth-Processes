@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Labor and Birth Process Flashcards</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #9370DB 0%, #BA55D3 100%);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            height: 95vh;
+            max-height: 95vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #9370DB, #BA55D3);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.1"><path d="M30,30 Q50,10 70,30 T90,50 T70,70 T50,90 T30,70 T10,50 T30,30 Z" fill="white"/></svg>');
+        }
+        
+        .header h1 {
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            margin-bottom: 8px;
+            position: relative;
+        }
+        
+        .header .subtitle {
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .progress {
+            background: #4B0082;
+            height: 8px;
+            width: 100%;
+            flex-shrink: 0;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #9370DB, #BA55D3);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 0 4px 4px 0;
+        }
+        
+        .flashcard {
+            padding: clamp(10px, 3vw, 20px);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #f8f9fa;
+            overflow-y: auto;
+        }
+        
+        .question-container {
+            display: flex;
+            gap: clamp(10px, 2vw, 15px);
+            align-items: flex-start;
+            margin-bottom: clamp(10px, 2vw, 15px);
+        }
+        
+        .question-icon {
+            background: #9370DB;
+            color: white;
+            width: clamp(35px, 8vw, 50px);
+            height: clamp(35px, 8vw, 50px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            font-weight: bold;
+            flex-shrink: 0;
+            box-shadow: 0 4px 8px rgba(147, 112, 219, 0.3);
+        }
+        
+        .question {
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            line-height: 1.6;
+            color: #4B0082;
+            flex-grow: 1;
+            font-weight: 500;
+        }
+        
+        .multiple-select-indicator {
+            background: #e74c3c;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            margin-left: 10px;
+            white-space: nowrap;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(6px, 1.5vw, 10px);
+            margin-bottom: clamp(10px, 2vw, 20px);
+            flex: 1;
+        }
+        
+        .option {
+            padding: clamp(10px, 2vw, 14px) clamp(12px, 2.5vw, 18px);
+            border: 2px solid #e8eaf6;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            display: flex;
+            align-items: center;
+            gap: clamp(8px, 1.5vw, 10px);
+            font-size: clamp(0.85rem, 2vw, 1rem);
+        }
+        
+        .option:hover {
+            background: #f0f3ff;
+            border-color: #b3b7ff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .option-letter {
+            background: #f0f3ff;
+            color: #4B0082;
+            width: clamp(24px, 5vw, 28px);
+            height: clamp(24px, 5vw, 28px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            font-size: clamp(0.75rem, 1.8vw, 0.9rem);
+        }
+        
+        /* CORRECT - ALWAYS GREEN */
+        .option.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .option.correct .option-letter {
+            background: #28a745;
+            color: white;
+        }
+        
+        /* INCORRECT - ALWAYS RED */
+        .option.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .option.incorrect .option-letter {
+            background: #dc3545;
+            color: white;
+        }
+        
+        /* Remove the selected class to prevent blue highlighting */
+        
+        .feedback {
+            padding: clamp(12px, 2.5vw, 16px);
+            border-radius: 12px;
+            margin-bottom: clamp(10px, 2vw, 16px);
+            display: none;
+            align-items: center;
+            gap: clamp(8px, 1.5vw, 12px);
+            font-weight: 500;
+            font-size: clamp(0.85rem, 2vw, 1rem);
+        }
+        
+        .feedback.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            display: flex;
+        }
+        
+        .feedback.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+            display: flex;
+        }
+        
+        .feedback-icon {
+            font-size: clamp(1.2rem, 3vw, 1.4rem);
+            flex-shrink: 0;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(12px, 2.5vw, 16px) clamp(16px, 3vw, 24px);
+            background: #f0f3ff;
+            border-top: 1px solid #e8eaf6;
+            flex-shrink: 0;
+        }
+        
+        .counter {
+            font-weight: bold;
+            color: #4B0082;
+            font-size: clamp(0.85rem, 2vw, 1rem);
+        }
+        
+        .btn {
+            padding: clamp(10px, 2vw, 12px) clamp(15px, 2.5vw, 20px);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: clamp(6px, 1vw, 8px);
+            font-size: clamp(0.8rem, 1.8vw, 0.9rem);
+            white-space: nowrap;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #9370DB, #BA55D3);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(147, 112, 219, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #b3b7ff, #9370DB);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(179, 183, 255, 0.3);
+        }
+        
+        .rationale {
+            background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+            border: 2px solid #ffd43b;
+            border-radius: 12px;
+            padding: clamp(12px, 2.5vw, 16px);
+            margin-top: clamp(8px, 1.5vw, 12px);
+            display: none;
+        }
+        
+        .rationale.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        .rationale h4 {
+            color: #856404;
+            margin-bottom: clamp(6px, 1.2vw, 10px);
+            display: flex;
+            align-items: center;
+            gap: clamp(6px, 1.2vw, 8px);
+            font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+        }
+        
+        .rationale p {
+            color: #856404;
+            line-height: 1.6;
+            font-size: clamp(0.8rem, 1.8vw, 0.95rem);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .stats {
+            display: flex;
+            gap: clamp(8px, 1.5vw, 15px);
+            justify-content: center;
+            margin-top: clamp(4px, 1vw, 10px);
+            flex-wrap: wrap;
+        }
+        
+        .stat {
+            background: rgba(255,255,255,0.2);
+            padding: clamp(5px, 1vw, 6px) clamp(8px, 1.8vw, 12px);
+            border-radius: 20px;
+            font-size: clamp(0.7rem, 1.6vw, 0.85rem);
+            white-space: nowrap;
+        }
+        
+        /* Cancel selection button */
+        .cancel-selection {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            margin: 0 auto clamp(10px, 2vw, 15px) auto;
+            display: none;
+        }
+        
+        .cancel-selection:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(231, 76, 60, 0.3);
+        }
+        
+        .cancel-selection.show {
+            display: flex;
+        }
+        
+        /* Study mode controls */
+        .study-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .study-btn {
+            padding: 8px 16px;
+            border: 2px solid #9370DB;
+            background: white;
+            color: #9370DB;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .study-btn.active {
+            background: #9370DB;
+            color: white;
+        }
+        
+        .study-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(147, 112, 219, 0.2);
+        }
+        
+        /* Multiple select instructions */
+        .multiple-select-instructions {
+            text-align: center;
+            color: #e74c3c;
+            font-weight: 500;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👶 Labor and Birth Process</h1>
+            <div class="subtitle">Chapter 13 - 30 Questions | Multiple-Select Enabled</div>
+            <div class="stats">
+                <div class="stat">🎯 30 Questions</div>
+                <div class="stat">📖 Detailed Rationales</div>
+                <div class="stat">🔢 5 Multiple-Answer Questions</div>
+                <div class="stat">↩️ Cancel Wrong Answers</div>
+            </div>
+        </div>
+        <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <div class="flashcard">
+            <div class="study-controls">
+                <button class="study-btn active" id="allQuestionsBtn" onclick="setStudyMode('all')">All Questions</button>
+                <button class="study-btn" id="multipleSelectBtn" onclick="setStudyMode('multiple')">Multiple-Select Only</button>
+                <button class="study-btn" id="singleSelectBtn" onclick="setStudyMode('single')">Single-Select Only</button>
+                <button class="study-btn" id="incorrectBtn" onclick="setStudyMode('incorrect')">Review Incorrect</button>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-icon">?</div>
+                <div class="question" id="question"></div>
+                <div class="multiple-select-indicator" id="multipleSelectIndicator" style="display: none;">Multiple Answers</div>
+            </div>
+            
+            <div class="multiple-select-instructions" id="multipleSelectInstructions" style="display: none;">
+                💡 Select ALL correct answers - This question has multiple correct options
+            </div>
+            
+            <div class="options" id="options"></div>
+            
+            <!-- Cancel Selection Button - Only shows for wrong answers -->
+            <button class="btn cancel-selection" id="cancelBtn" onclick="cancelSelection()">
+                ↩️ Cancel Selection
+            </button>
+            
+            <div class="feedback" id="feedback">
+                <div class="feedback-icon" id="feedbackIcon"></div>
+                <div id="feedbackText"></div>
+            </div>
+            <div class="rationale" id="rationale">
+                <h4>💡 Rationale:</h4>
+                <p id="rationaleText"></p>
+            </div>
+        </div>
+        
+        <div class="navigation">
+            <button class="btn btn-secondary" id="prevBtn" onclick="previousCard()">
+                ⬅️ Previous
+            </button>
+            <div class="counter" id="counter">1/30</div>
+            <button class="btn btn-primary" id="nextBtn" onclick="nextCard()">
+                Next ➡️
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "1. A woman in her 40th week of pregnancy calls the nurse at the clinic and says she is not sure whether she is in true or false labor. Which statement by the client would lead the nurse to suspect that the woman is experiencing false labor?",
+                options: [
+                    "\"I'm feeling contractions mostly in my back.\"",
+                    "\"My contractions are about 6 minutes apart and regular.\"",
+                    "\"The contractions slow down when I walk around.\"",
+                    "\"If I try to talk to my partner during a contraction, I can't.\""
+                ],
+                correct: 2,
+                rationale: "False labor is characterized by contractions that are irregular and weak, often slowing down with walking or a position change. True labor contractions begin in the back and radiate around toward the front of the abdomen. They are regular and become stronger over time; the woman may find it extremely difficult if not impossible to have a conversation during a contraction."
+            },
+            {
+                question: "2. A client is in the third stage of labor. Which finding would alert the nurse that the placenta is separating?",
+                options: [
+                    "uterus becomes globular",
+                    "fetal head at vaginal opening",
+                    "umbilical cord shortens",
+                    "mucous plug is expelled"
+                ],
+                correct: 0,
+                rationale: "Placental separation is indicated by the uterus changing shape to globular and upward rising of the uterus. Additional signs include a sudden trickle of blood from the vaginal opening, and lengthening (not shortening) of the umbilical cord. The fetal head at the vaginal opening is termed crowning and occurs before birth of the head. Expulsion of the mucous plug is a premonitory sign of labor."
+            },
+            {
+                question: "3. When assessing cervical effacement of a client in labor, the nurse assesses which characteristic?",
+                options: [
+                    "extent of opening to its widest diameter",
+                    "degree of thinning",
+                    "passage of the mucous plug",
+                    "fetal presenting part"
+                ],
+                correct: 1,
+                rationale: "Effacement refers to the degree of thinning of the cervix. Cervical dilation refers to the extent of opening at the widest diameter. Passage of the mucous plug occurs with bloody show as a premonitory sign of labor. The fetal presenting part is determined by vaginal examination and is commonly the head (cephalic), pelvis (breech), or shoulder."
+            },
+            {
+                question: "4. A woman calls the health care facility stating that she is in labor. The nurse would urge the client to come to the facility if the client reports which symptom?",
+                options: [
+                    "increased energy level with alternating strong and weak contractions",
+                    "moderately strong contractions every 4 minutes, lasting about 1 minute",
+                    "contractions noted in the front of abdomen that stop when she walks",
+                    "pink-tinged vaginal secretions and irregular contractions lasting about 30 seconds"
+                ],
+                correct: 1,
+                rationale: "Moderately strong regular contractions 60 seconds in duration indicate that the client is probably in the active phase of the first stage of labor. Alternating strong and weak contractions, contractions in the front of the abdomen that change with activity, and pink-tinged secretions with irregular contractions suggest false labor."
+            },
+            {
+                question: "5. A woman is in the first stage of labor. The nurse would encourage her to assume which position to facilitate the progress of labor?",
+                options: [
+                    "supine",
+                    "lithotomy",
+                    "upright",
+                    "knee–chest"
+                ],
+                correct: 2,
+                rationale: "The use of any upright position helps to reduce the length of labor. Research shows that women who assumed the upright position during the first stage of labor experienced significant improvement in the progress of labor, faster fetal head descent, significant reduction of pain, and a good Apgar score. Additionally, studies show that recumbent positions result in supine hypotension, diminishing uterine activity and reducing the dimensions of the pelvic outlet. The knee–chest position would assist in rotating the fetus in a posterior position."
+            },
+            {
+                question: "6. A client has not received any medication during her labor. She is having frequent contractions about every 1 to 2 minutes and has become irritable with her coach and no longer will allow the nurse to palpate her fundus during contractions. Her cervix is 8 cm dilated and 90% effaced. The nurse interprets these findings as indicating:",
+                options: [
+                    "latent phase of the first stage of labor.",
+                    "perineal phase of the first stage of labor.",
+                    "late active phase of the first stage of labor.",
+                    "early phase of the third stage of labor."
+                ],
+                correct: 2,
+                rationale: "Late in the active phase of labor, contractions become more frequent (every 2 to 5 minutes) and increase in duration (45 to 60 seconds). The woman's discomfort intensifies (moderate to strong by palpation). She becomes more intense and inwardly focused, absorbed in the serious work of her labor. She limits interactions with those in the room. The latent phase is characterized by mild contractions every 5 to 10 minutes, cervical dilation of 0 to 3 cm and effacement of 0% to 40%, and excitement and frequent talking by the mother. The pelvic phase of the second stage of labor is characterized by complete cervical dilation and effacement, with strong contractions every 2 to 3 minutes; the mother focuses on pushing. The perineal phase of the second stage is the period of active pushing. The third stage, placental expulsion, starts after the newborn is born and ends with the separation and birth of the placenta."
+            },
+            {
+                question: "7. The fetus of a nulliparous woman is in a shoulder presentation. The nurse would prepare the client for which type of birth?",
+                options: [
+                    "cesarean",
+                    "vaginal",
+                    "forceps-assisted",
+                    "vacuum extraction"
+                ],
+                correct: 0,
+                rationale: "The fetus is in a transverse lie with the shoulder as the presenting part, necessitating a cesarean birth. Vaginal birth, forceps-assisted, and vacuum extraction births are not appropriate."
+            },
+            {
+                question: "8. Assessment of a woman in labor reveals cervical dilation of 3 cm, cervical effacement of 30%, and contractions occurring every 7 to 8 minutes, lasting about 40 seconds. The nurse determines that this client is in:",
+                options: [
+                    "latent phase of the first stage.",
+                    "active phase of the first stage.",
+                    "pelvic phase of the second stage.",
+                    "early phase of the third stage."
+                ],
+                correct: 0,
+                rationale: "The latent phase of the first stage of labor involves cervical dilation of 0 to 3 cm, cervical effacement of 0% to 40%, and contractions every 5 to 10 minutes lasting 30 to 45 seconds. The active phase is characterized by cervical dilation of 4 to 7 cm, effacement of 40% to 80%, and contractions occurring every 2 to 5 minutes lasting 45 to 60 seconds. The perineal phase of the second stage occurs with complete cervical dilation and effacement, contractions occurring every 2 to 3 minutes and lasting 60 to 90 seconds, and a tremendous urge to push by the mother. The third stage, placental expulsion, starts after the newborn is born and ends with the separation and birth of the placenta."
+            },
+            {
+                question: "9. A client is admitted to the labor and birthing suite in early labor. On review of her prenatal history, the nurse determines that the client's pelvic shape as identified in the antepartal progress notes is the most favorable one for a vaginal birth. Which pelvic shape would the nurse have noted?",
+                options: [
+                    "platypelloid",
+                    "gynecoid",
+                    "android",
+                    "anthropoid"
+                ],
+                correct: 1,
+                rationale: "The most favorable pelvic shape for vaginal birth is the gynecoid shape. The anthropoid pelvis is favorable for vaginal birth, but it is not the most favorable shape. The android pelvis is not considered favorable for a vaginal birth because descent of the fetal head is slow and failure of the fetus to rotate is common. Women with a platypelloid pelvis usually require cesarean birth."
+            },
+            {
+                question: "10. A woman telephones the prenatal clinic and reports that her water just broke. Which suggestion by the nurse would be most appropriate?",
+                options: [
+                    "\"Call us back when you start having contractions.\"",
+                    "\"Come to the clinic or emergency department for an evaluation.\"",
+                    "\"Drink 3 to 4 glasses of water and lie down.\"",
+                    "\"Come in as soon as you feel the urge to push.\""
+                ],
+                correct: 1,
+                rationale: "When the amniotic sac ruptures, the barrier to infection is gone, and there is the danger of cord prolapse if engagement has not occurred. Therefore, the nurse should suggest that the woman come in for an evaluation. Calling back when contractions start, drinking water, and lying down are inappropriate because of the increased risk for infection and cord prolapse. Telling the client to wait until she feels the urge to push is inappropriate because this occurs during the second stage of labor."
+            },
+            {
+                question: "11. A nurse is conducting a continuing education program for a group of nurses working in the perinatal unit. After reviewing information about the maternal bony pelvis with the group, the nurse determines that the teaching was successful based on which statement by the group?",
+                options: [
+                    "The bony pelvis plays a lesser role during labor than soft tissue.",
+                    "The pelvic outlet is associated with the true pelvis.",
+                    "The false pelvis lies below the imaginary linea terminalis.",
+                    "The false pelvis is the passageway through which the fetus travels."
+                ],
+                correct: 1,
+                rationale: "The maternal bony pelvis consists of the true and false portions. The true pelvis is made up of three planes—the inlet, the mid pelvis, and the outlet. The bony pelvis is more important part of the passageway because it is relatively unyielding. The false pelvis lies above the imaginary linea terminalis. The true pelvis is the bony passageway through which the fetus must travel."
+            },
+            {
+                question: "12. A nurse is providing care to a pregnant client in labor. Assessment of a fetus identifies the buttocks as the presenting part, with the legs extended upward. The nurse identifies this as which type of breech presentation?",
+                options: [
+                    "frank",
+                    "full",
+                    "complete",
+                    "footling"
+                ],
+                correct: 0,
+                rationale: "In a frank breech, the buttocks present first, with both legs extended up toward the face. In a full or complete breech, the fetus sits cross-legged above the cervix. In a footling breech, one or both legs are presenting."
+            },
+            {
+                question: "13. A woman in her third trimester comes to the clinic for a prenatal visit. During assessment the woman reports that her breathing has become much easier in the last week but she has noticed increased pelvic pressure, cramping, and lower back pain. The nurse determines that which event has most likely occurred?",
+                options: [
+                    "cervical dilation",
+                    "lightening",
+                    "bloody show",
+                    "Braxton Hicks contractions"
+                ],
+                correct: 1,
+                rationale: "Lightening occurs when the fetal presenting part begins to descend into the maternal pelvis. The uterus lowers and moves into the maternal pelvis. The shape of the abdomen changes as a result of the change in the uterus. The woman usually notes that her breathing is much easier. However, she may complain of increased pelvic pressure, cramping, and lower back pain. Although cervical dilation also may be occurring, it does not account for the woman's complaints. Bloody show refers to passage of the mucous plug that fills the cervical canal during pregnancy. It occurs with the onset of labor. Braxton Hicks contractions increase in strength and frequency and aid in moving the cervix from a posterior position to an anterior position. They also help in ripening and softening the cervix."
+            },
+            {
+                question: "14. A nurse is conducting an in-service program for a group of nurses working in the labor and birth suite of the facility. After teaching the group about the factors affecting the labor process, the nurse determines that the teaching was successful when the group identifies which component as part of the true pelvis? Select all that apply.",
+                options: [
+                    "pelvic inlet",
+                    "cervix",
+                    "mid pelvis",
+                    "pelvic outlet",
+                    "vagina",
+                    "pelvic floor muscles"
+                ],
+                correct: [0, 2, 3],
+                rationale: "The true pelvis is made up of three planes: the pelvic inlet, mid pelvis, and pelvic outlet. The cervix, vagina, and pelvic floor muscles are the soft tissues of the passageway."
+            },
+            {
+                question: "15. A nurse is providing care to a woman in labor. After assessment of the fetus, the nurse documents the fetal lie. Which term would the nurse use?",
+                options: [
+                    "flexion",
+                    "extension",
+                    "longitudinal",
+                    "cephalic"
+                ],
+                correct: 2,
+                rationale: "Fetal lie refers to the relationships of the long axis (spine) of the fetus to the long axis (spine) of the mother. There are three primary lies: longitudinal, oblique, and transverse. Flexion and extension are terms used to describe fetal attitude. Cephalic is a term used to describe fetal presentation."
+            },
+            {
+                question: "16. The nurse is reviewing the medical record of a woman in labor and notes that the fetal position is documented as LSA. The nurse interprets this information as indicating which part as the presenting part?",
+                options: [
+                    "occiput",
+                    "face",
+                    "buttocks",
+                    "shoulder"
+                ],
+                correct: 2,
+                rationale: "The second letter denotes the presenting part which in this case is \"S\" or the sacrum or buttocks. The letter \"O\" would denote the occiput or vertex presentation. The letter \"M\" would denote the mentum (chin) or face presentation. The letter \"A\" would denote the acromion or shoulder presentation."
+            },
+            {
+                question: "17. A nurse is preparing a class for pregnant women about labor and birth. When describing the typical movements that the fetus goes through as it travels through the passageway, which movements would the nurse include? Select all that apply.",
+                options: [
+                    "internal rotation",
+                    "abduction",
+                    "descent",
+                    "pronation",
+                    "flexion"
+                ],
+                correct: [0, 2, 4],
+                rationale: "The positional changes that occur as the fetus moves through the passageway are called the cardinal movements of labor and include engagement, descent, flexion, internal rotation, extension, external rotation, and expulsion. The fetus does not undergo abduction or pronation."
+            },
+            {
+                question: "18. The nurse is reviewing the monitoring strip of a woman in labor who is experiencing a contraction. The nurse notes the time the contraction takes from its onset to reach its highest intensity. The nurse interprets this time as which phase?",
+                options: [
+                    "increment",
+                    "acme",
+                    "peak",
+                    "decrement"
+                ],
+                correct: 0,
+                rationale: "Each contraction has three phases: increment or the buildup of the contraction; acme or the peak or highest intensity; and the decrement or relaxation of the uterine muscle fibers. The time from the onset to the highest intensity corresponds to the increment."
+            },
+            {
+                question: "19. A nurse is assessing a woman in labor. Which finding would the nurse identify as a cause for concern during a contraction?",
+                options: [
+                    "heart rate increase from 76 bpm to 90 bpm",
+                    "blood pressure rise from 110/60 mm Hg to 120/74",
+                    "white blood cell count of 12,000 cells/mm3",
+                    "respiratory rate of 10 breaths/minute"
+                ],
+                correct: 3,
+                rationale: "During labor, the mother experiences various physiologic responses including an increase in heart rate by 10 to 20 bpm, a rise in blood pressure by up to 35 mm Hg during a contraction, an increase in white blood cell count to 25,000 to 30,000 cells/mm3, perhaps as a result of tissue trauma, and an increase in respiratory rate with greater oxygen consumption due to the increase in metabolism. A drop in respiratory rate would be a cause for concern."
+            },
+            {
+                question: "20. A nurse is caring for several women in labor. The nurse determines that which woman is the latent phase of labor?",
+                options: [
+                    "contractions every 5 minutes, cervical dilation 3 cm",
+                    "contractions every 3 minutes, cervical dilation 6 cm",
+                    "contractions every 2 1/2 minutes, cervical dilation 8 cm",
+                    "contractions every 1 minute, cervical dilation 9 cm"
+                ],
+                correct: 0,
+                rationale: "Contractions every 5 minutes with cervical dilation of 3 cm is typical of the latent phase. Contractions every 3 minutes with cervical dilation of 6 cm, contractions every 2½ minutes with cervical dilation of 8 cm, and contractions every 1 minute with cervical dilation of 9 cm suggest the active phase of labor."
+            },
+            {
+                question: "21. A nurse is preparing a presentation for a group of pregnant women about the labor experience. Which factors would the nurse include when discussing measures to promote coping for a positive labor experience? Select all that apply.",
+                options: [
+                    "presence of a support partner",
+                    "view of birth as a stressor",
+                    "low anxiety level",
+                    "fear of loss of control",
+                    "participation in a pregnancy exercise program"
+                ],
+                correct: [0, 2, 4],
+                rationale: "Numerous factors can affect a woman's coping ability during labor and birth. Having the presence and support of a valued partner during labor, engaging in exercise during pregnancy, viewing the birthing experience as a meaningful rather than stressful event, and a low anxiety level can promote a woman's ability to cope. Excessive anxiety may interfere with the labor progress, and fear of labor and loss of control may enhance pain perception, increasing the fear."
+            },
+            {
+                question: "22. During a follow-up prenatal visit, a pregnant woman asks the nurse, \"How long do you think I will be in labor?\" Which response by the nurse would be most appropriate?",
+                options: [
+                    "\"It's difficult to predict how your labor will progress, but we'll be there for you the entire time.\"",
+                    "\"Since this is your first pregnancy, you can estimate it will be about 10 hours.\"",
+                    "\"It will depend on how big the baby is when you go into labor.\"",
+                    "\"Time isn't important; your health and the baby's health are key.\""
+                ],
+                correct: 0,
+                rationale: "It is difficult to predict how a labor will progress and therefore equally difficult to determine how long a woman's labor will last. There is no way to estimate the likely strength and frequency of uterine contractions, the extent to which the cervix will soften and dilate, and how much the fetal head will mold to fit the birth canal. We cannot know beforehand whether the complex fetal rotations needed for an efficient labor will take place properly. All of these factors are unknowns when a woman starts labor. Telling the woman an approximate time would be inappropriate because there is no way to determine the length of labor. It is highly individualized. Although fetal size and maternal and fetal health are important considerations, these responses do not address the woman's concern."
+            },
+            {
+                question: "23. A nurse is describing how the fetus moves through the birth canal. Which component would the nurse identify as being most important in allowing the fetal head to move through the pelvis?",
+                options: [
+                    "sutures",
+                    "fontanelles",
+                    "frontal bones",
+                    "biparietal diameter"
+                ],
+                correct: 0,
+                rationale: "Sutures are important because they allow the cranial bones to overlap in order for the head to adjust in shape (elongate) when pressure is exerted on it by uterine contractions or the maternal bony pelvis. Fontanelles are the intersections formed by the sutures. The frontal bones, along with the parietal and occipital bones are bones of the cranium that are soft and pliable. The biparietal diameter is an important diameter that can affect the birth process."
+            },
+            {
+                question: "24. Assessment of a pregnant woman reveals that the presenting part of the fetus is at the level of the maternal ischial spines. The nurse documents this as which station?",
+                options: [
+                    "-2",
+                    "-1",
+                    "0",
+                    "+1"
+                ],
+                correct: 2,
+                rationale: "Station refers to the relationship of the presenting part to the level of the maternal pelvic ischial spines. Fetal station is measured in centimeters and is referred to as a minus or plus, depending on its location above or below the ischial spines. Zero (0) station is designated when the presenting part is at the level of the maternal ischial spines. When the presenting part is above the ischial spines, the distance is recorded as minus stations. When the presenting part is below the ischial spines, the distance is recorded as plus stations."
+            },
+            {
+                question: "25. A nurse is providing care to a pregnant woman in labor. The woman is in the first stage of labor. When describing this stage to the client, which event would the nurse identify as the major change occurring during this stage?",
+                options: [
+                    "regular contractions",
+                    "cervical dilation (dilatation)",
+                    "fetal movement through the birth canal",
+                    "placental separation"
+                ],
+                correct: 1,
+                rationale: "The primary change occurring during the first stage of labor is progressive cervical dilation (dilatation). Contractions occur during the first and second stages of labor. Fetal movement through the birth canal is the major change during the second stage of labor. Placental separation occurs during the third stage of labor."
+            },
+            {
+                question: "26. A nurse is providing care to a woman in labor. The nurse determines that the client is in the active phase based on which assessment findings? Select all that apply.",
+                options: [
+                    "cervical dilation of 6 cm",
+                    "contractions every 2 to 3 minutes",
+                    "cervical effacement of 30%",
+                    "contractions every 90 seconds",
+                    "strong desire to push"
+                ],
+                correct: [0, 1],
+                rationale: "During the active phase, the cervix usually dilates from 6 to 10 cm, with 40% to 100% effacement taking place. Contractions become more frequent, occurring every 2–5 min and increase in duration (45 to 60 seconds). Effacement of 30% reflects the latent phase. Contractions occurring every 90 seconds suggest the second stage of labor. A strong urge to push reflects the later perineal phase of the second stage of labor."
+            },
+            {
+                question: "27. A pregnant woman comes to the labor and birth unit in labor. The woman tells the nurse, \"Yesterday, I had this burst of energy and cleaned everything in sight, but I don't know why.\" Which response by the nurse would be most appropriate?",
+                options: [
+                    "\"You had a burst of epinephrine, which is common before labor.\"",
+                    "\"You were trying to get everything ready for your baby.\"",
+                    "\"You felt your mind telling you that you were about to go into labor.\"",
+                    "\"You were looking forward to the birth of your baby.\""
+                ],
+                correct: 0,
+                rationale: "Some women report a sudden increase in energy before labor. This is sometimes referred to as nesting because many women will focus this energy toward childbirth preparation by cleaning, cooking, preparing the nursery, and spending extra time with other children in the household. The increased energy level usually occurs 24 to 48 hours before the onset of labor. It is thought to be the result of an increase in epinephrine (adrenaline) release caused by a decrease in progesterone. The burst of energy is unrelated to getting everything ready, the mind telling the woman that she will be going into labor, or looking forward to the birth."
+            },
+            {
+                question: "28. A nurse is conducting a class for a group of nurses new to the labor and birth unit about labor and the passage of the fetus through the birth canal. As part of the class, the nurse explains that specific diameters of the fetal skull can affect the birth process. Which diameter would the nurse identify as being most important in affecting the birth process? Select all that apply.",
+                options: [
+                    "Occipitofrontal",
+                    "Occipitomental",
+                    "Suboccipitobregmatic",
+                    "Biparietal",
+                    "Diagonal conjugate"
+                ],
+                correct: [2, 3],
+                rationale: "The diameter of the fetal skull is an important consideration during the labor and birth process. Fetal skull diameters are measured between the various landmarks of the skull. Diameters include occipitofrontal, occipitomental, suboccipitobregmatic, and biparietal. The two most important diameters that can affect the birth process are the suboccipitobregmatic (approximately 9.5 cm at term) and the biparietal (approximately 9.25 cm at term) diameters. Diagonal conjugate is a measure of the pelvic inlet of the mother."
+            },
+            {
+                question: "29. Assessment of a woman in labor reveals that the fetus is in a cephalic presentation and engagement has occurred. The nurse interprets this finding to indicate that the presenting part is at which station?",
+                options: [
+                    "-2",
+                    "-1",
+                    "0",
+                    "+1"
+                ],
+                correct: 2,
+                rationale: "Fetal engagement signifies the entrance of the largest diameter of the fetal presenting part (usually the fetal head) into the smallest diameter of the maternal pelvis. The fetus is said to be engaged in the pelvis when the presenting part reaches 0 station."
+            },
+            {
+                question: "30. A nurse is providing care to a client in labor. A pelvic exam reveals a vertex presentation with the presenting part tilted toward the left side of the mother's pelvis and directed toward the anterior portion of the pelvis. When developing this client's plan of care, which intervention would the nurse include?",
+                options: [
+                    "implementing measures for a vaginal birth",
+                    "preparing the client for a cesarean birth",
+                    "assisting with artificial rupture of the membranes",
+                    "instituting continuous internal fetal monitoring"
+                ],
+                correct: 0,
+                rationale: "The fetal presentation and position is left occiput anterior position or LOA, which is the most common and most favorable fetal position for birth. LOA along with right occiput anterior position are optimal positions for vaginal birth. Therefore the nurse should implement measures for a vaginal birth. This fetal presentation is not an indication for cesarean birth. Nor is there need for artificially rupturing the membranes. Continuous internal fetal monitoring would be warranted if the woman or fetus was considered to be high risk."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let selectedOption = null;
+        let score = 0;
+        let answers = Array(questions.length).fill(null);
+        let incorrectQuestions = [];
+        let studyMode = 'all'; // 'all', 'multiple', 'single', 'incorrect'
+        let filteredQuestions = [...questions];
+
+        function setStudyMode(mode) {
+            studyMode = mode;
+            
+            // Update button states
+            document.querySelectorAll('.study-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(mode + 'Btn').classList.add('active');
+            
+            // Filter questions based on mode
+            switch(mode) {
+                case 'all':
+                    filteredQuestions = [...questions];
+                    break;
+                case 'multiple':
+                    filteredQuestions = questions.filter(q => Array.isArray(q.correct) && q.correct.length > 1);
+                    break;
+                case 'single':
+                    filteredQuestions = questions.filter(q => !Array.isArray(q.correct) || q.correct.length === 1);
+                    break;
+                case 'incorrect':
+                    filteredQuestions = questions.filter((_, index) => incorrectQuestions.includes(index));
+                    if (filteredQuestions.length === 0) {
+                        alert('No incorrect questions to review yet!');
+                        filteredQuestions = [...questions];
+                    }
+                    break;
+            }
+            
+            currentQuestion = 0;
+            loadQuestion();
+        }
+
+        function isMultipleSelectQuestion(question) {
+            return Array.isArray(question.correct) && question.correct.length > 1;
+        }
+
+        function loadQuestion() {
+            if (filteredQuestions.length === 0) {
+                document.getElementById('question').textContent = "No questions available for the selected study mode.";
+                document.getElementById('options').innerHTML = '';
+                document.getElementById('counter').textContent = `0/0`;
+                return;
+            }
+
+            const question = filteredQuestions[currentQuestion];
+            const originalIndex = questions.indexOf(question);
+            
+            document.getElementById('question').textContent = question.question;
+            document.getElementById('counter').textContent = `${currentQuestion + 1}/${filteredQuestions.length}`;
+            
+            // Update progress bar
+            const progress = ((currentQuestion + 1) / filteredQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            // Show/hide multiple select indicators
+            const isMultiple = isMultipleSelectQuestion(question);
+            document.getElementById('multipleSelectIndicator').style.display = isMultiple ? 'block' : 'none';
+            document.getElementById('multipleSelectInstructions').style.display = isMultiple ? 'block' : 'none';
+            
+            // Load options
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'option';
+                optionElement.innerHTML = `
+                    <div class="option-letter">${String.fromCharCode(65 + index)}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                optionElement.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Reset feedback and rationale
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('rationale').className = 'rationale';
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').disabled = currentQuestion === 0;
+            document.getElementById('nextBtn').textContent = currentQuestion === filteredQuestions.length - 1 ? 'Finish ➡️' : 'Next ➡️';
+            
+            // Check if we have a stored answer for this question
+            const storedAnswer = answers[originalIndex];
+            document.getElementById('nextBtn').disabled = storedAnswer === null || storedAnswer === undefined;
+            
+            // Reset cancel button visibility
+            document.getElementById('cancelBtn').classList.remove('show');
+            
+            // If this question was already answered, show the answer
+            if (storedAnswer !== null && storedAnswer !== undefined) {
+                if (Array.isArray(storedAnswer)) {
+                    // Multiple selection question
+                    storedAnswer.forEach(index => {
+                        selectOption(index, true);
+                    });
+                } else {
+                    // Single selection question
+                    selectOption(storedAnswer, true);
+                }
+            }
+        }
+
+        function selectOption(index, fromMemory = false) {
+            const question = filteredQuestions[currentQuestion];
+            const originalIndex = questions.indexOf(question);
+            
+            // Check if this is a multiple selection question
+            if (isMultipleSelectQuestion(question)) {
+                // Multiple selection logic
+                if (!fromMemory) {
+                    if (!answers[originalIndex]) {
+                        answers[originalIndex] = [];
+                    }
+                    
+                    const optionIndex = answers[originalIndex].indexOf(index);
+                    if (optionIndex === -1) {
+                        answers[originalIndex].push(index);
+                    } else {
+                        answers[originalIndex].splice(optionIndex, 1);
+                    }
+                }
+                
+                highlightSelectedOptions();
+                showFeedbackForMultiple();
+                
+                // Enable next button if at least one option is selected
+                document.getElementById('nextBtn').disabled = !answers[originalIndex] || answers[originalIndex].length === 0;
+                return;
+            }
+            
+            // Single selection logic
+            if (selectedOption !== null && !fromMemory) return;
+            
+            if (!fromMemory) {
+                selectedOption = index;
+                answers[originalIndex] = index;
+            }
+            
+            highlightSelectedOption(index);
+            showFeedback(index);
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function highlightSelectedOption(index) {
+            const options = document.querySelectorAll('.option');
+            const question = filteredQuestions[currentQuestion];
+            const originalIndex = questions.indexOf(question);
+            
+            options.forEach((option, i) => {
+                option.classList.remove('correct', 'incorrect');
+                
+                if (i === index) {
+                    // ALWAYS show correct answers in GREEN
+                    if (i === question.correct) {
+                        option.classList.add('correct');
+                        if (!answers[originalIndex]) score++;
+                        document.getElementById('cancelBtn').classList.remove('show');
+                        
+                        // Remove from incorrect questions if it was there
+                        const incorrectIndex = incorrectQuestions.indexOf(originalIndex);
+                        if (incorrectIndex > -1) {
+                            incorrectQuestions.splice(incorrectIndex, 1);
+                        }
+                    } else {
+                        // ALWAYS show incorrect answers in RED
+                        option.classList.add('incorrect');
+                        // Also highlight the correct answer in GREEN
+                        options[question.correct].classList.add('correct');
+                        document.getElementById('cancelBtn').classList.add('show');
+                        
+                        // Add to incorrect questions
+                        if (!incorrectQuestions.includes(originalIndex)) {
+                            incorrectQuestions.push(originalIndex);
+                        }
+                    }
+                }
+            });
+        }
+
+        function highlightSelectedOptions() {
+            const options = document.querySelectorAll('.option');
+            const question = filteredQuestions[currentQuestion];
+            const originalIndex = questions.indexOf(question);
+            const selectedIndices = answers[originalIndex] || [];
+            
+            // First, highlight ALL correct answers in GREEN
+            question.correct.forEach(correctIndex => {
+                options[correctIndex].classList.add('correct');
+            });
+            
+            // Then, highlight selected options
+            options.forEach((option, i) => {
+                if (selectedIndices.includes(i)) {
+                    // If selected but incorrect, highlight in RED
+                    if (!question.correct.includes(i)) {
+                        option.classList.add('incorrect');
+                    }
+                }
+            });
+            
+            // Check if answer is correct and update score/tracking
+            const allCorrectSelected = question.correct.every(c => selectedIndices.includes(c));
+            const noIncorrectSelected = selectedIndices.every(s => question.correct.includes(s));
+            
+            if (allCorrectSelected && noIncorrectSelected) {
+                if (!answers[originalIndex]) score++;
+                // Remove from incorrect questions
+                const incorrectIndex = incorrectQuestions.indexOf(originalIndex);
+                if (incorrectIndex > -1) {
+                    incorrectQuestions.splice(incorrectIndex, 1);
+                }
+            } else {
+                // Add to incorrect questions
+                if (!incorrectQuestions.includes(originalIndex)) {
+                    incorrectQuestions.push(originalIndex);
+                }
+            }
+        }
+
+        function cancelSelection() {
+            const question = filteredQuestions[currentQuestion];
+            const originalIndex = questions.indexOf(question);
+            
+            selectedOption = null;
+            answers[originalIndex] = null;
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                option.classList.remove('correct', 'incorrect');
+            });
+            
+            document.getElementById('feedback').style.display = 'none';
+            document.getElementById('rationale').classList.remove('show');
+            document.getElementById('cancelBtn').classList.remove('show');
+            document.getElementById('nextBtn').disabled = true;
+        }
+
+        function showFeedback(index) {
+            const question = filteredQuestions[currentQuestion];
+            const feedback = document.getElementById('feedback');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackText = document.getElementById('feedbackText');
+            const rationale = document.getElementById('rationale');
+            const rationaleText = document.getElementById('rationaleText');
+            
+            if (index === question.correct) {
+                feedback.className = 'feedback correct';
+                feedbackIcon.textContent = '✅';
+                feedbackText.textContent = 'Correct! Well done.';
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedbackIcon.textContent = '❌';
+                feedbackText.textContent = `Incorrect. The right answer is: ${String.fromCharCode(65 + question.correct)}`;
+            }
+            
+            feedback.style.display = 'flex';
+            rationaleText.textContent = question.rationale;
+            rationale.classList.add('show');
+        }
+
+        function showFeedbackForMultiple() {
+            const question = filteredQuestions[currentQuestion];
+            const originalIndex = questions.indexOf(question);
+            const feedback = document.getElementById('feedback');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackText = document.getElementById('feedbackText');
+            const rationale = document.getElementById('rationale');
+            const rationaleText = document.getElementById('rationaleText');
+            
+            const selectedIndices = answers[originalIndex] || [];
+            const allCorrectSelected = question.correct.every(c => selectedIndices.includes(c));
+            const noIncorrectSelected = selectedIndices.every(s => question.correct.includes(s));
+            
+            if (allCorrectSelected && noIncorrectSelected) {
+                feedback.className = 'feedback correct';
+                feedbackIcon.textContent = '✅';
+                feedbackText.textContent = 'Correct! All right answers selected.';
+            } else {
+                feedback.className = 'feedback incorrect';
+                feedbackIcon.textContent = '❌';
+                const correctLetters = question.correct.map(c => String.fromCharCode(65 + c)).join(', ');
+                feedbackText.textContent = `Incorrect. The right answers are: ${correctLetters}`;
+            }
+            
+            feedback.style.display = 'flex';
+            rationaleText.textContent = question.rationale;
+            rationale.classList.add('show');
+        }
+
+        function nextCard() {
+            if (currentQuestion < filteredQuestions.length - 1) {
+                currentQuestion++;
+                selectedOption = null;
+                loadQuestion();
+            } else {
+                const correctCount = questions.reduce((count, question, index) => {
+                    if (answers[index] === null || answers[index] === undefined) return count;
+                    
+                    if (Array.isArray(question.correct)) {
+                        const selected = answers[index] || [];
+                        const allCorrect = question.correct.every(c => selected.includes(c));
+                        const noIncorrect = selected.every(s => question.correct.includes(s));
+                        return allCorrect && noIncorrect ? count + 1 : count;
+                    } else {
+                        return answers[index] === question.correct ? count + 1 : count;
+                    }
+                }, 0);
+                
+                alert(`Quiz completed! Your score: ${correctCount}/${questions.length}\nIncorrect questions: ${incorrectQuestions.length}`);
+                
+                if (studyMode === 'incorrect' && incorrectQuestions.length > 0) {
+                    // Continue with incorrect questions
+                    filteredQuestions = questions.filter((_, index) => incorrectQuestions.includes(index));
+                    currentQuestion = 0;
+                    loadQuestion();
+                } else {
+                    // Reset to all questions
+                    currentQuestion = 0;
+                    selectedOption = null;
+                    score = 0;
+                    answers = Array(questions.length).fill(null);
+                    filteredQuestions = [...questions];
+                    setStudyMode('all');
+                }
+            }
+        }
+
+        function previousCard() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                const question = filteredQuestions[currentQuestion];
+                const originalIndex = questions.indexOf(question);
+                selectedOption = answers[originalIndex];
+                loadQuestion();
+            }
+        }
+
+        // Initialize the app
+        loadQuestion();
+    </script>
+</body>
+</html>
